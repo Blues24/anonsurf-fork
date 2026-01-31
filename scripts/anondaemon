@@ -55,8 +55,8 @@ TOR_UID="debian-tor"
 
 function startSurf {
 	# If tor is running, stop it first
-	if /usr/sbin/service tor status >/dev/null; then
-		/usr/sbin/service tor stop
+	if /usr/bin/systemctl status tor >/dev/null; then
+		/usr/bin/systemctl stop tor
 	fi
 
 	TOR_PORT=$(grep TransPort "/etc/tor/torrc" | cut -d " " -f 2 | cut -d ":" -f 2)
@@ -174,11 +174,11 @@ function stopSurf {
 		rm /etc/network/iptables.rules
 		echo -e "$GREEN*$BLUE Iptables rules restored"
 	fi
-	echo -e -n "$GREEN*$BLUE Restore DNS service\n$RESETCOLOR"
+	echo -e -n "$GREEN*$BLUE Restore DNS systemctl\n$RESETCOLOR"
 
 	if [ "$(systemctl is-active tor)" == "active" ]
 	then
-		/usr/sbin/service tor stop
+		/usr/bin/systemctl stop tor
 	fi
 	# sleep 1
 	killall tor
@@ -194,7 +194,7 @@ case "$1" in
 			startSurf
 			if [ "$(systemctl is-active tor)" != "active" ]
 			then
-				/usr/sbin/service tor start || echo -e "  [x] Can not start Tor service!"
+				/usr/bin/systemctl tor start || echo -e "  [x] Can not start Tor service"
 			fi
 		else
 			echo -e "  [x] torrc not found. Can not start!"
